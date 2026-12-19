@@ -1,0 +1,30 @@
+rules, assets, and states the AI needs without guessing).
+1. Game Structure (Architecture)
+Core Loop & State Machine: Menu -> Countdown -> Running -> Paused -> GameOver -> Shop/Customizer.
+Lane & Movement System: 3 fixed lanes (-1, 0, +1), smooth lateral interpolation, vertical jump/gravity arc, roll/slide hitbox shrink, and buffered inputs (keyboard + mobile swipe).
+Chunk / Track Spawner: Reusable track segments with pooled trains, barriers, signals, and coin arcs; recycle behind the camera instead of destroying/recreating.
+Collision & Chase Layer: Separate hitboxes for top (jumpable), bottom (slidable), and side/front (train/wall) impacts, plus a pursuer state (stumble warning before full catch).
+Power-ups & Economy: Timed modifiers (magnet, jetpack, super boots, hoverboard/shield), distance score, coin/key counters, mystery boxes, and local/cloud save data.
+Audio, VFX & UI: Footstep/grind/pickup SFX, speed lines/particles, HUD counters, and frame-rate-independent deltaTime physics.
+2. Copy-Paste AI Biodata / Spec Prompt
+Paste this block into your coding AI (and pick your stack—e.g., Three.js/React for browser prototypes or Unity/C# for mobile):
+PROJECT_BIODATA:
+- Title: TrackDash (Subway Surfers-inspired 3D endless runner)
+- Target Stack: [Web: HTML5/Three.js/React OR Unity 3D C#]
+- Camera: Chase perspective behind player, slight FOV/shake boost at high speed
+- Lanes: 3 lanes (x = -2.5, 0, +2.5), lerp duration ~0.12s
+- Controls: Left/Right (lane switch), Up/Space (jump), Down (roll/fast-fall); mirror with touch swipes
+- Physics: Fixed/delta-time gravity, coyote/input buffer ~120ms, roll halves collider height
+- Speed Curve: Start 14 u/s, ramp smoothly to 36 u/s over distance, never spawn impossible walls
+- Obstacles: Stationary trains, moving trains (with horn/lane telegraph), low barriers (jump), overhead signs (roll)
+- Collectibles & Power-ups: Coin arcs, keys, magnet (pull radius), jetpack (elevated safe lane), super boots, hoverboard (1-hit save)
+- Pursuer: Guard + dog; 1st minor clip = close pursuit + warning; 2nd clip or train hit = crash & GameOver
+- Progression & Persistence: Score = distance + multipliers; save highScore, coins, keys, unlocked skins, upgrades
+- Deliverables: Modular files, object pooling, debug hitbox toggle, zero external asset dependencies (use clean placeholder meshes first)
+- Deliverables: Modular files, object pooling, debug hitbox toggle, zero external asset dependencies (use clean placeholder meshes first)
+
+3. Build Order That Avoids AI Bugs
+Scaffold first: Lanes, camera, ground scrolling, and deltaTime movement before adding art.
+Add fair patterns: Test coin arcs over jumpable barriers and clear roll lanes before randomizing.
+Lock down collisions: Verify train-side vs. top-of-train checks so passing a train never triggers a false crash.
+Layer polish: Power-ups, pursuer feedback, audio, shop/skins, then swap placeholders for 3D models.

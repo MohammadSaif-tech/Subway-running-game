@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>TrackDash — 3D Endless Runner</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Speed lines & warning vignette -->
+    <div id="speed-lines" class="fx-layer"></div>
+    <div id="stumble-vignette" class="fx-layer"></div>
+
+    <!-- Incoming moving train lane telegraph chevrons -->
+    <div id="lane-warnings">
+      <div class="lane-warn" data-lane="0">⚠</div>
+      <div class="lane-warn" data-lane="1">⚠</div>
+      <div class="lane-warn" data-lane="2">⚠</div>
+    </div>
+
+    <!-- Floating toast notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Active Gameplay HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="score-pill">
+            <span id="hud-score">0</span>
+            <span id="hud-mult" class="mult-badge">1×</span>
+          </div>
+          <div class="sub-stats">
+            <span class="chip chip-coin">● <b id="hud-coins">0</b></span>
+            <span class="chip chip-key">⚷ <b id="hud-keys">0</b></span>
+            <span class="chip chip-speed"><b id="hud-speed">14</b> m/s</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-board" class="icon-pill board-btn" title="Activate Hoverboard (H / E / Double-tap)">
+            🛹 <span id="hud-boards">0</span>
+          </button>
+          <button id="btn-debug" class="icon-btn" title="Toggle Hitboxes (B)">DBG</button>
+          <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Pursuer close warning badge -->
+      <div id="pursuer-badge" class="hidden">🚨 GUARD CLOSE!</div>
+
+      <!-- Active power-up timers -->
+      <div id="powerup-bars">
+        <div class="pbar hidden" id="pbar-magnet">
+          <span>🧲 Magnet</span>
+          <div class="pbar-track"><div class="pbar-fill" style="background:#ff3b30"></div></div>
+        </div>
+        <div class="pbar hidden" id="pbar-jetpack">
+          <span>🚀 Jetpack</span>
+          <div class="pbar-track"><div class="pbar-fill" style="background:#ff9f1c"></div></div>
+        </div>
+        <div class="pbar hidden" id="pbar-boots">
+          <span>👟 Boots</span>
+          <div class="pbar-track"><div class="pbar-fill" style="background:#06d6a0"></div></div>
+        </div>
+        <div class="pbar hidden" id="pbar-hoverboard">
+          <span>🛹 Shield</span>
+          <div class="pbar-track"><div class="pbar-fill" style="background:#00bbf9"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-hint">
+        <span>←/→ Lane</span>
+        <span>↑/Space Jump</span>
+        <span>↓ Roll / Fast-Fall</span>
+        <span>H Hoverboard</span>
+        <span>B Hitboxes</span>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="menu-screen" class="overlay">
+      <div class="menu-top-bar">
+        <div class="currency-group">
+          <span class="chip chip-coin">● <b id="menu-coins">0</b></span>
+          <span class="chip chip-key">⚷ <b id="menu-keys">0</b></span>
+          <span class="chip chip-board">🛹 <b id="menu-boards">0</b></span>
+        </div>
+        <div class="menu-util">
+          <button id="menu-mute" class="icon-btn">🔊</button>
+        </div>
+      </div>
+
+      <div class="menu-hero">
+        <h1 class="game-title">TRACK<span>DASH</span></h1>
+        <p class="game-subtitle">High-Speed 3D Subway Runner</p>
+        <div class="best-badge">🏆 BEST: <b id="menu-best">0</b></div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-primary btn-lg">▶ PLAY</button>
+        <button id="btn-open-shop" class="btn-secondary">🛒 SHOP &amp; SKINS</button>
+      </div>
+    </div>
+
+    <!-- COUNTDOWN -->
+    <div id="countdown-screen" class="overlay hidden">
+      <div id="countdown-num">3</div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-screen" class="overlay modal-bg hidden">
+      <div class="modal-card">
+        <h2>PAUSED</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary">▶ RESUME</button>
+          <button id="btn-restart" class="btn-secondary">↻ RESTART</button>
+          <button id="btn-pause-debug" class="btn-outline">Toggle Hitboxes</button>
+          <button id="btn-pause-menu" class="btn-outline">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameover-screen" class="overlay modal-bg hidden">
+      <div class="modal-card">
+        <div id="new-best-ribbon" class="hidden">★ NEW HIGH SCORE ★</div>
+        <h2>RUN OVER</h2>
+        <p id="crash-reason" class="crash-reason">Crashed into a Train!</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <label>SCORE</label>
+            <b id="go-score">0</b>
+          </div>
+          <div class="stat-box">
+            <label>BEST</label>
+            <b id="go-best">0</b>
+          </div>
+          <div class="stat-box">
+            <label>DISTANCE</label>
+            <b id="go-dist">0m</b>
+          </div>
+          <div class="stat-box">
+            <label>COINS</label>
+            <b id="go-coins">0</b>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-revive" class="btn-key hidden">⚷ SAVE ME (1 Key)</button>
+          <button id="btn-retry" class="btn-primary">▶ PLAY AGAIN</button>
+          <button id="btn-go-shop" class="btn-secondary">🛒 SHOP</button>
+          <button id="btn-go-menu" class="btn-outline">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOP / CUSTOMIZER -->
+    <div id="shop-screen" class="overlay shop-bg hidden">
+      <div class="shop-header">
+        <h2>SHOP &amp; CUSTOMIZER</h2>
+        <div class="currency-group">
+          <span class="chip chip-coin">● <b id="shop-coins">0</b></span>
+          <span class="chip chip-board">🛹 <b id="shop-boards">0</b></span>
+        </div>
+        <button id="btn-close-shop" class="btn-secondary">✕ DONE</button>
+      </div>
+
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="skins">Skins</button>
+        <button class="shop-tab" data-tab="boards">Hoverboards</button>
+        <button class="shop-tab" data-tab="upgrades">Upgrades</button>
+      </div>
+
+      <div id="shop-content" class="shop-content"></div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
